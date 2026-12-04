@@ -15,7 +15,7 @@ NAME=$1
 RUN_TYPE=$2
 ITERATIONS=$3
 
-if [ "${RUN_TYPE}" = 'nightly' ]; then
+if [ "${RUN_TYPE}" = 'nightly' ] || [ "${RUN_TYPE}" = 'adhoc' ]; then
   FIRST='!Iterate'
   TAG='Iterate'
 else
