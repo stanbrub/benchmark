@@ -24,6 +24,7 @@ on:
         - medianby-pages.sh
         - layout-modes.sh
         - heap-weekend.sh
+        - heap-weekend-rest.sh
 
 jobs:
   generate-matrix:
