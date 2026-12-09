@@ -1,28 +1,43 @@
 #!/bin/bash
 
-# This script takes deephaven-benchmark directory (like those stored in the GCloud bucket) and minimizes
-# them for use in integration tests that are checked into the project
+# This script takes nightly sets (like those stored in the GCloud bucket under nightly/deephaven) and minimizes them
+# into the PublishTest data that is checked into the project. Only the results and platform files are kept, since
+# publish.py doesn't load metrics.
+#
+# Usage: benchmark-to-test.sh <nightly-deephaven-dir>
+# ex. benchmark-to-test.sh /data/Deephaven/deephaven-edge/data/deephaven-benchmark/nightly/deephaven
 
-keep_benchmarks () {
-  for f in `find deephaven-benchmark -name "$1"`; do
-    echo "Keeping Benchmarks in $f"
-    cp $f $f.bak
-    grep -E "benchmark_name,|ParquetWrite- LZ4 2 Strs 2 Longs 2 Dbls -Static|ParquetRead- LZ4 2 Strs 2 Longs 2 Dbls -Static|ParquetWrite- Lz4Raw Multi Col -Static|ParquetRead- 1 String Col -Static|VarBy- 2 Group 160K Unique Combos Float -Static|WhereNotIn- 1 Filter Col -Static|Where- 2 Filters -Static|Vector- 5 Calcs 1M Groups Dense Data -Static|WhereOneOf- 2 Filters -Static|CumCombo- 6 Ops No Groups -Static|SelectDistinct- 1 Group 250 Unique Vals -Static|AsOfJoin- Join On 2 Cols 1 Match -Static|AsOfJoin- Join On 2 Cols 1 Match -Inc" $f > $f.out
-    mv $f.out $f
-  done
-}
+set -o errexit
+set -o pipefail
 
-keep_metrics () {
-  for f in `find deephaven-benchmark -name "$1"`; do
-    echo "Keeping Metrics In $f"
-    grep -E "benchmark_name,|HeapMemoryUsage Used|HeapMemoryUsage Committed|G1 Young Generation|G1 Old Generation" $f > $f.out
-    mv $f.out $f
-  done
-}
+if [[ $# != 1 ]]; then
+  echo "$0: Missing nightly directory argument"
+  exit 1
+fi
 
-find deephaven-benchmark -name "test-logs" | xargs rm -rf
-(cd deephaven-benchmark/nightly; ls | grep -v -E "run-1bc89703ab|run-1bd2e385a7|run-1bd80a0738|run-1bdd3080da|run-1bf1cb8f1b|run-1bf6f1a736|run-1bfc184e13|run-1c013f1353|run-1c06655366|run-1c0b8bfec6" | xargs rm -rf)
+SRC=$1
+DST=$(dirname "$0")/it-deephaven-benchmark/nightly/deephaven
 
-keep_benchmarks benchmark-results.csv
-keep_benchmarks benchmark-metrics.csv
-keep_metrics benchmark-metrics.csv
+rm -rf "${DST}"
+python3 - "${SRC}" "${DST}" <<'PY'
+import csv, gzip, glob, os, sys
+src, dst = sys.argv[1], sys.argv[2]
+nights = ['2026-11-%02d' % d for d in range(16, 24)]  # 43.0-SNAPSHOT until 11-20, 44.0-SNAPSHOT from 11-21
+every = ['Where- 2 Filters -Static', 'WhereOneOf- 2 Filters -Inc', 'WhereNotIn- 1 Filter Col -Static', 'ParquetWrite- Lz4Raw Multi Col -Static',
+    'S3ParquetRead- No Codec Multi Col -Static', 'AsOfJoin- Join On 2 Cols -Static', 'ReverseAsOfJoin- Join On 2 Cols -Static',
+    'VarBy- 2 Groups 10K Unique Combos -Static', 'SelectDistinct- 2 Groups 10K Unique Combos -Static', 'Vector- 5 Calcs 1M Groups Dense Data -Static',
+    'CumCombo- 6 Ops No Groups -Static', 'MedianBy- No Groups -Static', 'RollingGroupTick- 2 Groups 10K Unique Combos -Inc']
+# Benchmarks kept only on some nights to stage obsolete, new, and new since the release
+staged = {'CumSum- No Groups 1 Col -Static': nights[:7], 'SelectDistinct- 1 Group 100 Unique Vals -Static': nights[7:],
+    'VarBy- 1 Group 100 Unique Vals -Static': nights[5:]}
+for n in nights:
+    for r in sorted(glob.glob(f'{src}/{n}/run-*')):
+        res = list(csv.reader(gzip.open(f'{r}/benchmark-results.csv.gz', 'rt')))
+        sel = [x for x in res[1:] if x[0] in every or n in staged.get(x[0], [])]
+        if not sel: continue
+        out = f'{dst}/{n}/{os.path.basename(r)}'
+        os.makedirs(out, exist_ok=True)
+        with open(f'{out}/benchmark-results.csv', 'w', newline='') as f: csv.writer(f, lineterminator='\n').writerows([res[0]] + sel)
+        with open(f'{out}/benchmark-platform.csv', 'w') as f: f.write(gzip.open(f'{r}/benchmark-platform.csv.gz', 'rt').read())
+PY
+echo "Wrote $(find "${DST}" -name 'run-*' -type d | wc -l) runs to ${DST}"

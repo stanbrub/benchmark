@@ -1,0 +1,10 @@
+benchmark_name,origin,timestamp,test_duration,op_duration,op_rate,row_count
+CumCombo- 6 Ops No Groups -Static,deephaven-engine,1794810711916,17.4460,8.4020,11901928,100000000
+ReverseAsOfJoin- Join On 2 Cols -Static,deephaven-engine,1794811720093,15.1640,6.4130,4677997,30000000
+VarBy- 2 Groups 10K Unique Combos -Static,deephaven-engine,1794812679524,17.6840,8.1510,22083179,180000000
+SelectDistinct- 2 Groups 10K Unique Combos -Static,deephaven-engine,1794814106673,16.4860,7.4370,32271077,240000000
+Vector- 5 Calcs 1M Groups Dense Data -Static,deephaven-engine,1794815146729,29.0040,9.8790,60734892,600000000
+AsOfJoin- Join On 2 Cols -Static,deephaven-engine,1794817921627,14.0900,6.0080,4993342,30000000
+MedianBy- No Groups -Static,deephaven-engine,1794820794009,10.8520,2.8890,13845621,40000000
+CumSum- No Groups 1 Col -Static,deephaven-engine,1794822532394,17.2160,9.3550,149652592,1400000000
+RollingGroupTick- 2 Groups 10K Unique Combos -Inc,deephaven-engine,1794823116055,15.4550,7.4490,2684924,20000000
