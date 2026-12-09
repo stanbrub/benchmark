@@ -13,11 +13,13 @@ import io.deephaven.benchmark.util.Filer;
  * query to generate a result table and verify the result. The goal is to test some benchmark corner cases like obsolete
  * benchmarks, new benchmarks, benchmarks a few days into the next release, etc.
  */
-@Disabled
 public class PublishTest {
     final String[] csvFileNames = {"benchmark-metrics.csv", "benchmark-platform.csv", "benchmark-results.csv"};
-    final String[] stageRunIds = {"run-1bc89703ab", "run-1bd2e385a7", "run-1bd80a0738", "run-1bdd3080da",
-            "run-1bf1cb8f1b", "run-1bf6f1a736", "run-1bfc184e13", "run-1c013f1353", "run-1c06655366", "run-1c0b8bfec6"};
+    final String[] stageRunIds = {"deephaven/2023-10-13/run-1bc89703ab", "deephaven/2023-10-15/run-1bd2e385a7",
+            "deephaven/2023-10-16/run-1bd80a0738", "deephaven/2023-10-17/run-1bdd3080da",
+            "deephaven/2023-10-21/run-1bf1cb8f1b", "deephaven/2023-10-22/run-1bf6f1a736",
+            "deephaven/2023-10-23/run-1bfc184e13", "deephaven/2023-10-24/run-1c013f1353",
+            "deephaven/2023-10-25/run-1c06655366", "deephaven/2023-10-26/run-1c0b8bfec6"};
     final Bench api = Bench.create(this);
 
     @BeforeEach
@@ -38,31 +40,35 @@ public class PublishTest {
 
         api.query(q).fetchAfter("nightly_worst_score_small", table -> {
             assertEquals("""
-                Static_Benchmark|Chng5d|Var5d|Rate|ChngRls|Scr|ScrProb
-                AsOfJoin- Join On 2 Cols 1 Match|-44.1%|1.0%|1,111,111|-44.1%|-44.9|0.00%
-                ReverseAsOfJoin- Join On 2 Cols 1 Match|-3.2%|2.5%|1,933,301|-3.2%|-1.3|20.89%
-                WhereNotIn- 1 Filter Col|-0.3%|1.0%|362,236,812|-0.7%|-0.3|76.96%
-                VarBy- 2 Group 160K Unique Combos Float|-0.2%|2.2%|12,213,326|-0.7%|-0.1|94.35%
-                ParquetWrite- Lz4Raw Multi Col|0.8%|3.7%|2,869,769|1.0%|0.2|82.35%
-                SelectDistinct- 1 Group 250 Unique Vals|0.6%|1.3%|57,973,815|0.7%|0.4|65.86%
-                Where- 2 Filters|2.7%|6.0%|990,671,179|-1.0%|0.4|65.47%
-                Vector- 5 Calcs 1M Groups Dense Data|9.8%|13.2%|46,943,765|2.4%|0.7|45.55%
-                WhereOneOf- 2 Filters|6.7%|5.8%|325,609,160|9.0%|1.2|24.50%
-                CumCombo- 6 Ops No Groups|3.8%|1.4%|30,721,966|3.9%|2.7|0.78%""",
+                Benchmark|Dif7d|Rate|DifRls|Scr|Var7d|pval
+                S AsOfJoin- Join On 2 Cols 1 Match|-44.5%|1.11M|-44.1%|-18.4|2.3%|0.00%
+                S ReverseAsOfJoin- Join On 2 Cols 1 Match|-2.9%|1.93M|-3.2%|-1.1|2.6%|33.37%
+                I AsOfJoin- Join On 2 Cols 1 Match|-1.4%|1.42M|0.3%|-0.6|2.2%|58.34%
+                S WhereNotIn- 1 Filter Col|-0.4%|362M|-0.7%|-0.4|1.0%|73.17%
+                S VarBy- 2 Group 160K Unique Combos Float|-0.3%|12.2M|-0.7%|-0.1|2.2%|91.97%
+                S ParquetWrite- Lz4Raw Multi Col|0.9%|2.87M|1.0%|0.2|3.7%|83.29%
+                S Where- 2 Filters|1.9%|991M|-1.0%|0.3|6.3%|78.17%
+                S SelectDistinct- 1 Group 250 Unique Vals|0.6%|58.0M|0.7%|0.4|1.3%|67.34%
+                S Vector- 5 Calcs 1M Groups Dense Data|8.4%|46.9M|2.4%|0.6|13.5%|58.14%
+                S WhereOneOf- 2 Filters|7.3%|326M|9.0%|1.1|6.0%|29.73%
+                I ReverseAsOfJoin- Join On 2 Cols 1 Match|2.8%|1.50M|4.0%|1.3|2.1%|24.73%
+                S CumCombo- 6 Ops No Groups|3.7%|30.7M|3.9%|2.3|1.5%|5.83%""",
                     table.toCsv("|"), "Wrong worst score table results");
         }).fetchAfter("nightly_best_score_small", table -> {
             assertEquals("""
-                Static_Benchmark|Chng5d|Var5d|Rate|ChngRls|Scr|ScrProb
-                CumCombo- 6 Ops No Groups|3.8%|1.4%|30,721,966|3.9%|2.7|0.78%
-                WhereOneOf- 2 Filters|6.7%|5.8%|325,609,160|9.0%|1.2|24.50%
-                Vector- 5 Calcs 1M Groups Dense Data|9.8%|13.2%|46,943,765|2.4%|0.7|45.55%
-                Where- 2 Filters|2.7%|6.0%|990,671,179|-1.0%|0.4|65.47%
-                SelectDistinct- 1 Group 250 Unique Vals|0.6%|1.3%|57,973,815|0.7%|0.4|65.86%
-                ParquetWrite- Lz4Raw Multi Col|0.8%|3.7%|2,869,769|1.0%|0.2|82.35%
-                VarBy- 2 Group 160K Unique Combos Float|-0.2%|2.2%|12,213,326|-0.7%|-0.1|94.35%
-                WhereNotIn- 1 Filter Col|-0.3%|1.0%|362,236,812|-0.7%|-0.3|76.96%
-                ReverseAsOfJoin- Join On 2 Cols 1 Match|-3.2%|2.5%|1,933,301|-3.2%|-1.3|20.89%
-                AsOfJoin- Join On 2 Cols 1 Match|-44.1%|1.0%|1,111,111|-44.1%|-44.9|0.00%""",
+                Benchmark|Dif7d|Rate|DifRls|Scr|Var7d|pval
+                S CumCombo- 6 Ops No Groups|3.7%|30.7M|3.9%|2.3|1.5%|5.83%
+                I ReverseAsOfJoin- Join On 2 Cols 1 Match|2.8%|1.50M|4.0%|1.3|2.1%|24.73%
+                S WhereOneOf- 2 Filters|7.3%|326M|9.0%|1.1|6.0%|29.73%
+                S Vector- 5 Calcs 1M Groups Dense Data|8.4%|46.9M|2.4%|0.6|13.5%|58.14%
+                S SelectDistinct- 1 Group 250 Unique Vals|0.6%|58.0M|0.7%|0.4|1.3%|67.34%
+                S Where- 2 Filters|1.9%|991M|-1.0%|0.3|6.3%|78.17%
+                S ParquetWrite- Lz4Raw Multi Col|0.9%|2.87M|1.0%|0.2|3.7%|83.29%
+                S VarBy- 2 Group 160K Unique Combos Float|-0.3%|12.2M|-0.7%|-0.1|2.2%|91.97%
+                S WhereNotIn- 1 Filter Col|-0.4%|362M|-0.7%|-0.4|1.0%|73.17%
+                I AsOfJoin- Join On 2 Cols 1 Match|-1.4%|1.42M|0.3%|-0.6|2.2%|58.34%
+                S ReverseAsOfJoin- Join On 2 Cols 1 Match|-2.9%|1.93M|-3.2%|-1.1|2.6%|33.37%
+                S AsOfJoin- Join On 2 Cols 1 Match|-44.5%|1.11M|-44.1%|-18.4|2.3%|0.00%""",
                     table.toCsv("|"), "Wrong best score table results");
         }).execute();
         api.awaitCompletion();
