@@ -6,10 +6,10 @@ Care must be taken to understand the tests' use cases before changing any existi
 
 ## Data Used by PublishTest
 
-The data is 8 real nightly sets, 2026-11-16 to 2026-11-23, in the bucket layout `nightly/deephaven/<date>/run-*`. Each set has all 6 of its runs, with only the `benchmark-results.csv` and `benchmark-platform.csv` files, since `publish.py` doesn't load metrics.
+The data is 8 real nightly sets, 2026-11-16 to 2026-11-23, in the bucket layout `nightly/deephaven/<date>/run-*`. Each night's 6 runs (one for the single-run benchmarks, five for the Iterate ones) are merged into one run, with only the `benchmark-results.csv` and `benchmark-platform.csv` files, since `publish.py` doesn't load metrics.
 
 - **Versions:** 2026-11-16 to 11-20 are 43.0-SNAPSHOT and 11-21 to 11-23 are 44.0-SNAPSHOT, so tonight's (11-23) 7-night window crosses a release
-- **Iterate benchmarks:** keep all 5 of their runs per night, so the median of the runs in each set is tested
+- **Iterate benchmarks:** keep all 5 of their results per night, so the median of the runs in each set is tested
 
 ## Benchmarks Used for Test Coverage
 

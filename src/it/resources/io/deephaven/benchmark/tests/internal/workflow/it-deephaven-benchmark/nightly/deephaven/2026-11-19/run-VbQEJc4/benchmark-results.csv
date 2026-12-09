@@ -1,6 +1,0 @@
-benchmark_name,origin,timestamp,test_duration,op_duration,op_rate,row_count
-WhereNotIn- 1 Filter Col -Static,deephaven-engine,1795091911217,15.9790,7.1490,671422576,4800000000
-Where- 2 Filters -Static,deephaven-engine,1795092264965,22.0470,12.8190,1450971214,18600000000
-ParquetWrite- Lz4Raw Multi Col -Static,deephaven-engine,1795093024402,31.5070,18.1860,4948861,90000000
-WhereOneOf- 2 Filters -Inc,deephaven-engine,1795093859745,21.4060,12.3110,389895215,4800000000
-S3ParquetRead- No Codec Multi Col -Static,deephaven-engine,1795093994901,29.5320,18.3910,4893698,90000000

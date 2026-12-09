@@ -17,8 +17,8 @@ import io.deephaven.benchmark.util.Filer;
  * benchmarks, new benchmarks, benchmarks a few days into the next release, etc.
  * <p>
  * The staged data is 8 real nightly sets (2026-11-16 to 2026-11-23) trimmed to 16 benchmarks. The last 3 nights are
- * 44.0-SNAPSHOT and the rest 43.0-SNAPSHOT, so tonight's 7-night window crosses a release. Iterate benchmarks keep
- * all 5 of their runs per night. Three benchmarks are removed from some nights to stage corner cases:
+ * 44.0-SNAPSHOT and the rest 43.0-SNAPSHOT, so tonight's 7-night window crosses a release. Each night's runs are
+ * merged into one, and Iterate benchmarks keep all 5 of their results per night. Three benchmarks are removed from some nights to stage corner cases:
  * <ul>
  * <li>CumSum- No Groups 1 Col -Static is missing tonight (obsolete, so excluded)</li>
  * <li>SelectDistinct- 1 Group 100 Unique Vals -Static is only in tonight (new, so excluded)</li>
